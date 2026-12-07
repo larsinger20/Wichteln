@@ -281,9 +281,13 @@
   $('restartBtn').onclick = () => { names = []; renderNames(); show('host'); };
 
   // ---------- TEILNEHMER ----------
+  // Reine Zahl (z. B. "10" oder "10,50") → "10 €"
+  const fmtBudget = b => /^\d+([.,]\d{1,2})?$/.test(b.trim()) ? b.trim() + ' €' : b;
+
   function participant(data) {
+    if (data.b) data.b = fmtBudget(data.b);
     if (data.e) { $('title').textContent = data.e; document.title = data.e + ' – Wichteln'; }
-    $('subtitle').textContent = 'Wichteln' + (data.b ? ' · Budget ' + data.b : '');
+    $('subtitle').textContent = 'Wichteln';
     const storeKey = 'wichteln:' + data.id;
     let chosen = null;
 
