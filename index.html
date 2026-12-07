@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wichteln</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    --bg: #14241c;
+    --card: #fbf7ef;
+    --ink: #1f2a24;
+    --muted: #6b746e;
+    --red: #b8322a;
+    --red-dark: #93261f;
+    --gold: #d9a441;
+    --line: #e4ddcf;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(ellipse at top, #1f3a2c 0%, var(--bg) 70%) fixed;
+    color: var(--ink);
+    display: flex; justify-content: center;
+    padding: 40px 16px 60px;
+    min-height: 100vh;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  main {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 480px;
+  }
+  header { text-align: center; color: #f3ead7; margin-bottom: 24px; }
+  header .emoji { font-size: 44px; }
+  header h1 { margin: 6px 0 4px; font-size: 32px; letter-spacing: .5px; }
+  header p { margin: 0; color: #b9c4bc; }
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.35);
+  }
+  h2 { margin: 0 0 6px; font-size: 20px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 16px; line-height: 1.45; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; color: var(--muted); }
+  input[type=text] {
+    width: 100%; font: inherit; padding: 11px 12px;
+    border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+  .row { display: flex; gap: 8px; }
+  .row input { flex: 1; }
+  button {
+    font: inherit; cursor: pointer; border: none; border-radius: 10px;
+    padding: 11px 16px; font-weight: 600;
+    transition: transform .08s ease, background .15s ease;
+  }
+  button:active { transform: scale(.97); }
+  .btn-primary { background: var(--red); color: #fff; width: 100%; padding: 14px; font-size: 16px; }
+  .btn-primary:hover { background: var(--red-dark); }
+  .btn-primary:disabled { background: #c9b9b5; cursor: not-allowed; }
+  .btn-secondary { background: #ece5d6; color: var(--ink); }
+  .btn-secondary:hover { background: #e2d9c6; }
+  .btn-link { background: none; color: var(--muted); padding: 6px; font-weight: 500; text-decoration: underline; }
+  ul.names { list-style: none; padding: 0; margin: 14px 0 0; }
+  ul.names li {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; background: #fff; border: 1px solid var(--line);
+    border-radius: 10px; margin-bottom: 6px;
+  }
+  ul.names li button { background: none; color: var(--muted); padding: 2px 8px; font-size: 18px; line-height: 1; }
+  ul.names li button:hover { color: var(--red); }
+  .count { font-size: 13px; color: var(--muted); margin: 10px 0 18px; }
+  .error { color: var(--red); font-size: 14px; min-height: 1.2em; margin: 8px 0 0; }
+  .linkbox {
+    word-break: break-all; font-size: 13px; background: #fff;
+    border: 1px dashed var(--gold); border-radius: 10px; padding: 10px 12px; margin: 12px 0;
+    max-height: 110px; overflow: auto; color: var(--muted);
+  }
+  .stack > * + * { margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+  .grid button {
+    background: #fff; border: 1.5px solid var(--line); padding: 14px 10px; font-size: 15px;
+  }
+  .grid button:hover { border-color: var(--gold); background: #fffaf0; }
+  .reveal { text-align: center; padding: 8px 0; }
+  .gift {
+    font-size: 72px; display: inline-block; cursor: pointer; user-select: none;
+    animation: wobble 1.6s ease-in-out infinite;
+  }
+  @keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  .target {
+    font-size: 34px; font-weight: 800; color: var(--red);
+    margin: 10px 0 4px; animation: pop .5s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .meta { color: var(--muted); font-size: 14px; }
+  .pill { display: inline-block; background: #f1e6cd; color: #7a5a17; border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 600; margin-top: 12px; }
+  .hidden { display: none !important; }
+  footer { text-align: center; color: #7f8f85; font-size: 12px; margin-top: 18px; }
+  footer a { color: #b9c4bc; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+  <header>
+    <div class="emoji">🎅</div>
+    <h1 id="title">Wichteln</h1>
+    <p id="subtitle">Wer beschenkt wen?</p>
+  </header>
+
+  <!-- HOST: Namen eintragen -->
+  <section id="host" class="card hidden">
+    <h2>Neue Wichtel-Runde</h2>
+    <p class="hint">Trag alle Teilnehmer ein. Danach wird ausgelost und du bekommst einen Link, den du in die Gruppe schickst. Jeder wählt dort seinen Namen und sieht nur, wen er beschenkt – auch du nicht.</p>
+
+    <label for="eventName">Name der Runde (optional)</label>
+    <input type="text" id="eventName" placeholder="z. B. Weihnachten 2026" maxlength="60">
+
+    <label for="budget">Budget (optional)</label>
+    <input type="text" id="budget" placeholder="z. B. 20 €" maxlength="30">
+
+    <label for="nameInput">Teilnehmer</label>
+    <div class="row">
+      <input type="text" id="nameInput" placeholder="Name eingeben" maxlength="40" autocomplete="off">
+      <button class="btn-secondary" id="addBtn">Hinzufügen</button>
+    </div>
+    <p class="error" id="hostError"></p>
+    <ul class="names" id="nameList"></ul>
+    <div class="count" id="count">Noch keine Teilnehmer.</div>
+
+    <button class="btn-primary" id="drawBtn" disabled>🎲 Auslosen &amp; Link erstellen</button>
+  </section>
+
+  <!-- HOST: Link fertig -->
+  <section id="done" class="card hidden">
+    <h2>Fertig ausgelost! 🎉</h2>
+    <p class="hint">Schick diesen Link an alle Teilnehmer. Jeder wählt seinen Namen und sieht, wen er beschenkt. Die Zuteilung ist komplett zufällig – niemand zieht sich selbst.</p>
+    <div class="linkbox" id="linkBox"></div>
+    <div class="stack">
+      <button class="btn-primary" id="copyBtn">🔗 Link kopieren</button>
+      <button class="btn-secondary" id="shareBtn" style="width:100%">Teilen …</button>
+      <button class="btn-link" id="restartBtn" style="width:100%">Neue Runde anlegen</button>
+    </div>
+  </section>
+
+  <!-- TEILNEHMER: Wer bist du? -->
+  <section id="pick" class="card hidden">
+    <h2>Wer bist du?</h2>
+    <p class="hint">Wähl deinen eigenen Namen. Bitte nicht schummeln 😉</p>
+    <div class="grid" id="pickGrid"></div>
+  </section>
+
+  <!-- TEILNEHMER: Bestätigen -->
+  <section id="confirm" class="card hidden">
+    <h2>Bist du wirklich <span id="confirmName"></span>?</h2>
+    <p class="hint">Dein Ergebnis wird auf diesem Gerät gespeichert.</p>
+    <div class="stack">
+      <button class="btn-primary" id="confirmYes">Ja, das bin ich</button>
+      <button class="btn-secondary" id="confirmNo" style="width:100%">Zurück</button>
+    </div>
+  </section>
+
+  <!-- TEILNEHMER: Ergebnis -->
+  <section id="result" class="card hidden">
+    <div class="reveal">
+      <p class="meta">Hallo <strong id="meName"></strong>!</p>
+      <div id="closedGift">
+        <div class="gift" id="giftBtn" role="button" tabindex="0" aria-label="Geschenk öffnen">🎁</div>
+        <p class="meta">Tipp aufs Geschenk, um zu sehen, wen du beschenkst.</p>
+      </div>
+      <div id="openGift" class="hidden">
+        <div style="font-size:48px">🎄</div>
+        <p class="meta">Du beschenkst:</p>
+        <div class="target" id="targetName"></div>
+        <div id="budgetPill" class="pill hidden"></div>
+        <p class="meta" style="margin-top:16px">Psst – nicht verraten!</p>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn-link" id="notMeBtn">Nicht du? Anderen Namen wählen</button>
+    </div>
+  </section>
+
+  <section id="invalid" class="card hidden">
+    <h2>Link ungültig 😕</h2>
+    <p class="hint">Dieser Wichtel-Link ist beschädigt oder unvollständig. Frag den Host nach dem richtigen Link.</p>
+    <button class="btn-secondary" onclick="location.hash='';location.reload()">Neue Runde anlegen</button>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const sections = ['host', 'done', 'pick', 'confirm', 'result', 'invalid'];
+  const show = id => sections.forEach(s => $(s).classList.toggle('hidden', s !== id));
+
+  // ---------- Kodierung (leicht verschleiert, damit man im Link nichts direkt ablesen kann) ----------
+  const KEY = 'wichtel-geheimnis-2026';
+  function encode(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    const out = bytes.map((b, i) => b ^ KEY.charCodeAt(i % KEY.length) ^ (i * 31 & 255));
+    let bin = ''; out.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decode(str) {
+    const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    const bytes = Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ KEY.charCodeAt(i % KEY.length) ^ (i * 31 & 255));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  // ---------- Auslosung ----------
+  // Komplett zufällige Zuteilung: es wird so lange neu gemischt, bis niemand sich selbst zieht.
+  // Gegenseitige Paare (A→B und B→A) sind möglich, aber nicht erzwungen – reiner Zufall.
+  function draw(n) {
+    const rnd = max => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % max; };
+    let t;
+    do {
+      t = [...Array(n).keys()];
+      for (let i = n - 1; i > 0; i--) { const j = rnd(i + 1); [t[i], t[j]] = [t[j], t[i]]; }
+    } while (t.some((x, i) => x === i));
+    return t;
+  }
+
+  // ---------- HOST ----------
+  let names = [];
+  function renderNames() {
+    const list = $('nameList'); list.innerHTML = '';
+    names.forEach((name, i) => {
+      const li = document.createElement('li');
+      const span = document.createElement('span'); span.textContent = name;
+      const del = document.createElement('button'); del.textContent = '×'; del.title = 'Entfernen';
+      del.onclick = () => { names.splice(i, 1); renderNames(); };
+      li.append(span, del); list.append(li);
+    });
+    $('count').textContent = names.length === 0 ? 'Noch keine Teilnehmer.'
+      : names.length < 3 ? `${names.length} Teilnehmer – mindestens 3 nötig.`
+      : `${names.length} Teilnehmer – bereit zum Auslosen!`;
+    $('drawBtn').disabled = names.length < 3;
+  }
+  function addName() {
+    const input = $('nameInput');
+    const name = input.value.trim().replace(/\s+/g, ' ');
+    $('hostError').textContent = '';
+    if (!name) return;
+    if (names.some(n => n.toLowerCase() === name.toLowerCase())) {
+      $('hostError').textContent = `„${name}“ ist schon in der Liste.`; return;
+    }
+    names.push(name); input.value = ''; input.focus(); renderNames();
+  }
+  $('addBtn').onclick = addName;
+  $('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addName(); } });
+
+  $('drawBtn').onclick = () => {
+    const data = {
+      v: 1,
+      id: Math.random().toString(36).slice(2, 10),
+      e: $('eventName').value.trim(),
+      b: $('budget').value.trim(),
+      n: names,
+      t: draw(names.length)
+    };
+    const url = location.origin + location.pathname + '#' + encode(data);
+    $('linkBox').textContent = url;
+    $('copyBtn').onclick = async () => {
+      try { await navigator.clipboard.writeText(url); }
+      catch { const r = document.createRange(); r.selectNodeContents($('linkBox')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
+      $('copyBtn').textContent = '✓ Kopiert!';
+      setTimeout(() => $('copyBtn').textContent = '🔗 Link kopieren', 2000);
+    };
+    if (navigator.share) {
+      $('shareBtn').onclick = () => navigator.share({ title: data.e || 'Wichteln', text: 'Wähl deinen Namen und schau, wen du beim Wichteln beschenkst 🎁', url });
+    } else $('shareBtn').classList.add('hidden');
+    show('done');
+  };
+  $('restartBtn').onclick = () => { names = []; renderNames(); show('host'); };
+
+  // ---------- TEILNEHMER ----------
+  function participant(data) {
+    if (data.e) { $('title').textContent = data.e; document.title = data.e + ' – Wichteln'; }
+    $('subtitle').textContent = 'Wichteln' + (data.b ? ' · Budget ' + data.b : '');
+    const storeKey = 'wichteln:' + data.id;
+    let chosen = null;
+
+    const grid = $('pickGrid'); grid.innerHTML = '';
+    data.n.forEach((name, i) => {
+      const b = document.createElement('button'); b.textContent = name;
+      b.onclick = () => { chosen = i; $('confirmName').textContent = name; show('confirm'); };
+      grid.append(b);
+    });
+    $('confirmNo').onclick = () => show('pick');
+    $('confirmYes').onclick = () => { localStorage.setItem(storeKey, String(chosen)); showResult(chosen, false); };
+    $('notMeBtn').onclick = () => {
+      if (!confirm('Wirklich einen anderen Namen wählen?')) return;
+      localStorage.removeItem(storeKey); show('pick');
+    };
+
+    function showResult(i, opened) {
+      $('meName').textContent = data.n[i];
+      $('targetName').textContent = data.n[data.t[i]];
+      if (data.b) { $('budgetPill').textContent = 'Budget: ' + data.b; $('budgetPill').classList.remove('hidden'); }
+      $('closedGift').classList.toggle('hidden', opened);
+      $('openGift').classList.toggle('hidden', !opened);
+      show('result');
+    }
+    const open = () => { $('closedGift').classList.add('hidden'); $('openGift').classList.remove('hidden'); };
+    $('giftBtn').onclick = open;
+    $('giftBtn').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') open(); };
+
+    const saved = localStorage.getItem(storeKey);
+    if (saved !== null && data.n[+saved] !== undefined) showResult(+saved, false);
+    else show('pick');
+  }
+
+  // ---------- Start ----------
+  const hash = location.hash.slice(1);
+  if (hash) {
+    let data = null;
+    try { data = decode(hash); } catch {}
+    const ok = data && Array.isArray(data.n) && Array.isArray(data.t) && data.n.length === data.t.length && data.n.length >= 2;
+    ok ? participant(data) : show('invalid');
+  } else {
+    renderNames(); show('host');
+  }
+  window.addEventListener('hashchange', () => location.reload());
+
+  // ---------- Schnee ----------
+  const c = $('snow'), ctx = c.getContext('2d');
+  let flakes = [];
+  function resize() {
+    c.width = innerWidth; c.height = innerHeight;
+    flakes = Array.from({ length: Math.min(120, innerWidth / 8) }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: Math.random() * 2.2 + .6, s: Math.random() * .6 + .3, d: Math.random() * Math.PI * 2
+    }));
+  }
+  function tick() {
+    ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = 'rgba(255,255,255,.7)';
+    for (const f of flakes) {
+      f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3;
+      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { resize(); addEventListener('resize', resize); tick(); }
+})();
+</script>
+</body>
+</html>
