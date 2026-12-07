@@ -21,7 +21,7 @@
     --line: #e4ddcf;
   }
   * { box-sizing: border-box; }
-  html { background: var(--bg); overscroll-behavior-y: none; }
+  html { background: var(--bg); }
   html, body { margin: 0; min-height: 100%; }
   body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -133,11 +133,6 @@
   }
   @keyframes pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   @keyframes swing { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-  .not-me {
-    background: none; border: none; color: rgba(243,234,215,.35); font-size: 12px; font-weight: 400;
-    padding: 6px; margin-top: 14px; text-decoration: underline; cursor: pointer;
-  }
-  .not-me:hover { color: rgba(243,234,215,.7); }
   @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
   .meta { color: var(--muted); font-size: 14px; }
   .pill { display: inline-block; background: #f1e6cd; color: #7a5a17; border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 600; margin-top: 12px; }
@@ -201,7 +196,7 @@
   <!-- TEILNEHMER: Bestätigen -->
   <section id="confirm" class="card hidden">
     <h2>Bist du wirklich <span id="confirmName"></span>?</h2>
-    <p class="hint">Dein Ergebnis wird auf diesem Gerät gespeichert.</p>
+    <p class="hint">Achtung: Danach kannst du deinen Namen <strong>nicht mehr ändern</strong>.</p>
     <div class="stack">
       <button class="btn-primary" id="confirmYes">Ja, das bin ich</button>
       <button class="btn-secondary" id="confirmNo" style="width:100%">Zurück</button>
@@ -227,7 +222,6 @@
         <p class="meta" style="margin-top:14px">Psst – nicht verraten! 🤫</p>
       </div>
     </div>
-    <div style="text-align:center"><button class="not-me" id="notMeBtn">Nicht du?</button></div>
   </section>
 
   <section id="invalid" class="card hidden">
@@ -346,10 +340,6 @@
     });
     $('confirmNo').onclick = () => show('pick');
     $('confirmYes').onclick = () => { localStorage.setItem(storeKey, String(chosen)); showResult(chosen, false); };
-    $('notMeBtn').onclick = () => {
-      if (!confirm('Wirklich einen anderen Namen wählen?')) return;
-      localStorage.removeItem(storeKey); show('pick');
-    };
 
     function showResult(i, opened) {
       $('giftBtn').classList.remove('opening');
